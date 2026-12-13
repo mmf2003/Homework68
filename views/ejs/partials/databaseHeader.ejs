@@ -1,122 +1,323 @@
-<header class="header">
+<%
+    const navigationUrl =
+        typeof currentUrl !== "undefined"
+            ? currentUrl
+            : currentPath;
 
-    <div class="container header-inner">
+    const navigationPath = navigationUrl.split("?")[0];
 
-        <h1>Node Dashboard</h1>
+    const isAdmin =
+        currentUser && currentUser.role === "admin";
 
-        <nav class="nav">
+    const isActive = (url) =>
+        navigationPath === url ||
+        navigationPath.startsWith(url + "/");
 
-            <a href="/users">
-                Users
-            </a>
+    const databaseActive =
+        isActive("/database/articles") ||
+        isActive("/database/analytics");
 
-            <a href="/articles">
-                Articles
-            </a>
+    const managementActive =
+        isActive("/database/admin") ||
+        isActive("/database/benchmark") ||
+        isActive("/system");
 
-            <a
-                href="/database/articles"
-                class="<%= currentPath.startsWith('/database/articles') ? 'active' : '' %>"
+    const accountActive =
+        isActive("/auth/profile") ||
+        isActive("/protected");
+%>
+
+<script src="/js/navigation.js" defer></script>
+
+<header class="header dashboard-header">
+
+    <div class="container header-inner dashboard-header-inner">
+
+        <a href="/users" class="dashboard-brand">
+            Node Dashboard
+        </a>
+
+        <button
+            type="button"
+            class="dashboard-mobile-toggle"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+            aria-controls="dashboard-navigation"
+        >
+            <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
             >
-                MongoDB
-            </a>
+                <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
 
-            <a
-    href="/database/analytics"
-    class="<%= currentPath.split('?')[0] === '/database/analytics' ? 'active' : '' %>"
->
-    Analytics
-</a>
+        <nav
+            id="dashboard-navigation"
+            class="dashboard-nav"
+            aria-label="Main navigation"
+        >
 
+            <div class="dashboard-nav-main">
 
-    <a
-        href="/database/benchmark"
-        class="<%= currentPath.split('?')[0] === '/database/benchmark' ? 'active' : '' %>"
-    >
-        Benchmark
-    </a>
-            <% if (currentUser) { %>
+                <a
+                    href="/users"
+                    class="dashboard-nav-link <%= isActive('/users') ? 'active' : '' %>"
+                >
+                    Users
+                </a>
 
-                <% if (currentUser.role === "admin") { %>
+                <a
+                    href="/articles"
+                    class="dashboard-nav-link <%= isActive('/articles') ? 'active' : '' %>"
+                >
+                    Articles
+                </a>
+
+                <!-- MongoDB dropdown. -->
+
+                <details class="dashboard-dropdown">
+
+                    <summary
+                        class="dashboard-nav-link <%= databaseActive ? 'active' : '' %>"
+                    >
+                        MongoDB
+                        <span class="dashboard-chevron"></span>
+                    </summary>
+
+                    <div class="dashboard-dropdown-menu">
+
+                        <a
+                            href="/database/articles"
+                            class="<%= isActive('/database/articles') ? 'active' : '' %>"
+                        >
+                            Articles
+                        </a>
+
+                        <a
+                            href="/database/analytics"
+                            class="<%= isActive('/database/analytics') ? 'active' : '' %>"
+                        >
+                            Analytics
+                        </a>
+
+                    </div>
+
+                </details>
+
+                <!-- Administrator dropdown. -->
+
+                <% if (isAdmin) { %>
+
+                    <details class="dashboard-dropdown">
+
+                        <summary
+                            class="dashboard-nav-link <%= managementActive ? 'active' : '' %>"
+                        >
+                            Management
+                            <span class="dashboard-chevron"></span>
+                        </summary>
+
+                        <div class="dashboard-dropdown-menu">
+
+                            <span class="dashboard-menu-label">
+                                ADMINISTRATION
+                            </span>
+
+                            <a
+                                href="/database/admin"
+                                class="<%= isActive('/database/admin') ? 'active' : '' %>"
+                            >
+                                MongoDB Admin
+                            </a>
+
+                            <a
+                                href="/database/benchmark"
+                                class="<%= isActive('/database/benchmark') ? 'active' : '' %>"
+                            >
+                                Benchmark
+                            </a>
+
+                            <a
+                                href="/system"
+                                class="<%= isActive('/system') ? 'active' : '' %>"
+                            >
+                                System
+                            </a>
+
+                        </div>
+
+                    </details>
+
+                <% } %>
+
+            </div>
+
+            <div class="dashboard-nav-account">
+
+                <% if (currentUser) { %>
+
+                    <details class="dashboard-dropdown account-dropdown">
+
+                        <summary
+                            class="dashboard-nav-link <%= accountActive ? 'active' : '' %>"
+                        >
+
+                            <span class="dashboard-avatar">
+                                <%= (currentUser.name || currentUser.email || "U").charAt(0).toUpperCase() %>
+                            </span>
+
+                            <span class="dashboard-account-name">
+                                <%= currentUser.name || currentUser.email %>
+                            </span>
+
+                            <span class="dashboard-chevron"></span>
+
+                        </summary>
+
+                        <div class="dashboard-dropdown-menu">
+
+                            <div class="dashboard-account-info">
+
+                                <strong>
+                                    <%= currentUser.name || currentUser.email %>
+                                </strong>
+
+                                <span class="dashboard-role">
+                                    <%= currentUser.role %>
+                                </span>
+
+                            </div>
+
+                            <div class="dashboard-menu-divider"></div>
+
+                            <a
+                                href="/auth/profile"
+                                class="<%= isActive('/auth/profile') ? 'active' : '' %>"
+                            >
+                                Profile
+                            </a>
+
+                            <a
+                                href="/protected"
+                                class="<%= isActive('/protected') ? 'active' : '' %>"
+                            >
+                                Protected
+                            </a>
+
+                            <div class="dashboard-menu-divider"></div>
+
+                            <form
+                                action="/auth/logout"
+                                method="POST"
+                                class="dashboard-logout-form"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="dashboard-logout"
+                                >
+                                    Logout
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </details>
+
+                <% } else { %>
 
                     <a
-                        href="/database/admin"
-                        class="<%= currentPath === '/database/admin' ? 'active' : '' %>"
+                        href="/auth/login"
+                        class="dashboard-nav-link <%= isActive('/auth/login') ? 'active' : '' %>"
                     >
-                        MongoDB Admin
+                        Login
+                    </a>
+
+                    <a
+                        href="/auth/register"
+                        class="dashboard-nav-link <%= isActive('/auth/register') ? 'active' : '' %>"
+                    >
+                        Register
                     </a>
 
                 <% } %>
 
-                <a href="/protected">
-                    Protected
-                </a>
-
-                <a href="/auth/profile">
-                    Profile
-                </a>
-
-                <span class="nav-user">
-                    <%= currentUser.name %>
-                </span>
-
-                <span class="role-badge">
-                    <%= currentUser.role %>
-                </span>
+                <!-- Theme switcher. -->
 
                 <form
-                    action="/auth/logout"
+                    action="/theme"
                     method="POST"
-                    class="logout-form"
+                    class="dashboard-theme-form"
                 >
+
+                    <input
+                        type="hidden"
+                        name="redirectTo"
+                        value="<%= navigationUrl %>"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="theme"
+                        value="<%= theme === 'dark' ? 'light' : 'dark' %>"
+                    >
+
                     <button
                         type="submit"
-                        class="logout-btn"
+                        class="dashboard-theme-toggle"
+                        aria-label="Switch color theme"
+                        title="<%= theme === 'dark' ? 'Light mode' : 'Dark mode' %>"
                     >
-                        Logout
+
+                        <% if (theme === "dark") { %>
+
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                aria-hidden="true"
+                            >
+                                <circle cx="12" cy="12" r="4"/>
+                                <path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>
+                                <path d="m4.93 4.93 1.42 1.42m11.3 11.3 1.42 1.42"/>
+                                <path d="m19.07 4.93-1.42 1.42m-11.3 11.3-1.42 1.42"/>
+                            </svg>
+
+                        <% } else { %>
+
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/>
+                            </svg>
+
+                        <% } %>
+
                     </button>
+
                 </form>
 
-            <% } else { %>
-
-                <a href="/auth/login">
-                    Login
-                </a>
-
-                <a href="/auth/register">
-                    Register
-                </a>
-
-            <% } %>
-
-            <form
-                action="/theme"
-                method="POST"
-                class="theme-form"
-            >
-
-                <input
-                    type="hidden"
-                    name="redirectTo"
-                    value="<%= currentPath %>"
-                >
-
-                <input
-                    type="hidden"
-                    name="theme"
-                    value="<%= theme === 'dark' ? 'light' : 'dark' %>"
-                >
-
-                <button
-                    type="submit"
-                    class="theme-toggle"
-                >
-                    <%= theme === "dark"
-                        ? "Light mode"
-                        : "Dark mode" %>
-                </button>
-
-            </form>
+            </div>
 
         </nav>
 

@@ -2,6 +2,8 @@
    1. RESET
 ======================================== */
 
+@import url("./navigation.css");
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -941,5 +943,37 @@ body[data-theme="dark"] .auth-success {
 
     .auth-heading h2 {
         font-size: 24px;
+    }
+}
+
+/* ========================================
+   LEGACY HEADER RESPONSIVE FIX
+======================================== */
+
+.header:not(.dashboard-header) .header-inner {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.header:not(.dashboard-header) nav {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    gap: 6px;
+}
+
+.header:not(.dashboard-header) nav a {
+    padding: 8px 12px;
+}
+
+@media (max-width: 768px) {
+    .header:not(.dashboard-header) .header-inner {
+        align-items: center;
+    }
+
+    .header:not(.dashboard-header) nav {
+        justify-content: center;
     }
 }

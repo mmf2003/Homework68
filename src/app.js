@@ -17,11 +17,11 @@ import themeRoutes from "./routes/themeRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import protectedRoutes from "./routes/protectedRoutes.js";
 import databaseRoutes from "./routes/databaseRoutes.js";
+import systemRoutes from "./routes/systemRoutes.js";
 
 // Middleware.
 import { requestLogger } from "./middleware/requestLogger.js";
 import { themeMiddleware } from "./middleware/themeMiddleware.js";
-
 import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -67,6 +67,9 @@ app.use((req, res, next) => {
     next();
 });
 
+// System routes.
+app.use("/", systemRoutes);
+
 // Application routes.
 app.use("/protected", protectedRoutes);
 app.use("/", rootRoutes);
@@ -78,6 +81,7 @@ app.use("/auth", authRoutes);
 // MongoDB routes.
 app.use("/database", databaseRoutes);
 
+// Docker Hot Reload test route.
 app.get("/docker-test", (req, res) => {
     res.status(200).json({
         success: true,

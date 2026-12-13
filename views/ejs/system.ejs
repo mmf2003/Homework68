@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+        <title>Docker System Dashboard</title>
+
+        <link rel="stylesheet" href="/css/style.css" />
+        <link rel="stylesheet" href="/css/system.css" />
+
+        <script src="/js/system.js" defer></script>
+    </head>
+
+    <body data-theme="<%= theme %>">
+        <%- include("partials/databaseHeader") %>
+
+        <main class="system-container">
+            <section class="system-hero">
+                <div>
+                    <span class="system-eyebrow">
+                        HOMEWORK68 / INFRASTRUCTURE
+                    </span>
+
+                    <h1>Docker System Dashboard</h1>
+
+                    <p>Real-time application and database monitoring.</p>
+                </div>
+
+                <button id="refreshButton" class="system-button">
+                    Refresh now
+                </button>
+            </section>
+
+            <div id="systemStatus" class="system-status" role="status">
+                Loading system information...
+            </div>
+
+            <section class="system-grid">
+                <article class="system-card blue">
+                    <span>Express Server</span>
+                    <strong id="expressStatus">—</strong>
+                    <small>HTTP application</small>
+                </article>
+
+                <article class="system-card green">
+                    <span>MongoDB</span>
+                    <strong id="databaseStatus">—</strong>
+                    <small>Database connectivity</small>
+                </article>
+
+                <article class="system-card purple">
+                    <span>Environment</span>
+                    <strong id="environment">—</strong>
+                    <small>Application runtime</small>
+                </article>
+
+                <article class="system-card orange">
+                    <span>Uptime</span>
+                    <strong id="uptime">—</strong>
+                    <small>Node.js process uptime</small>
+                </article>
+
+                <article class="system-card cyan">
+                    <span>Heap Used</span>
+                    <strong id="heapUsed">—</strong>
+                    <small>Node.js memory usage</small>
+                </article>
+
+                <article class="system-card pink">
+                    <span>Database Latency</span>
+                    <strong id="latency">—</strong>
+                    <small>MongoDB ping duration</small>
+                </article>
+            </section>
+
+            <section class="system-panel">
+                <div class="panel-heading">
+                    <h2>Memory Usage History</h2>
+                    <span>Last 60 samples</span>
+                </div>
+
+                <canvas
+                    id="memoryChart"
+                    height="240"
+                    aria-label="Node.js memory usage history"
+                >
+                </canvas>
+
+                <div class="memory-legend">
+                    <span>● Heap Used</span>
+                    <span>● RSS Memory</span>
+                </div>
+            </section>
+
+            <section class="system-details">
+                <article class="system-panel">
+                    <h2>Runtime Information</h2>
+
+                    <dl class="system-info">
+                        <dt>Node.js</dt>
+                        <dd id="nodeVersion">—</dd>
+
+                        <dt>Platform</dt>
+                        <dd id="platform">—</dd>
+
+                        <dt>Architecture</dt>
+                        <dd id="architecture">—</dd>
+
+                        <dt>Hostname</dt>
+                        <dd id="hostname">—</dd>
+
+                        <dt>Available CPUs</dt>
+                        <dd id="cpuCores">—</dd>
+
+                        <dt>Application Port</dt>
+                        <dd id="appPort">—</dd>
+
+                        <dt>Working Directory</dt>
+                        <dd id="workingDirectory">—</dd>
+                    </dl>
+                </article>
+
+                <article class="system-panel">
+                    <h2>Database Information</h2>
+
+                    <dl class="system-info">
+                        <dt>Database</dt>
+                        <dd id="databaseName">—</dd>
+
+                        <dt>Host</dt>
+                        <dd id="databaseHost">—</dd>
+
+                        <dt>Port</dt>
+                        <dd id="databasePort">—</dd>
+
+                        <dt>Connection State</dt>
+                        <dd id="connectionState">—</dd>
+
+                        <dt>Ping</dt>
+                        <dd id="databasePing">—</dd>
+
+                        <dt>Latency</dt>
+                        <dd id="databaseLatency">—</dd>
+                    </dl>
+                </article>
+            </section>
+
+            <section class="system-panel">
+                <h2>Process Memory Details</h2>
+
+                <div class="memory-grid">
+                    <div>
+                        <span>RSS Memory</span>
+                        <strong id="rssMemory">—</strong>
+                    </div>
+
+                    <div>
+                        <span>Heap Total</span>
+                        <strong id="heapTotal">—</strong>
+                    </div>
+
+                    <div>
+                        <span>Heap Used</span>
+                        <strong id="heapUsedDetail">—</strong>
+                    </div>
+
+                    <div>
+                        <span>External Memory</span>
+                        <strong id="externalMemory">—</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="system-panel">
+                <h2>Service Endpoints</h2>
+
+                <div class="system-links">
+                    <a href="/health">Health Check</a>
+                    <a href="/ready">Readiness Check</a>
+                    <a href="/api/system/status">System JSON API</a>
+                    <a href="/docker-test">Docker Hot Reload</a>
+                </div>
+            </section>
+
+            <footer class="system-footer">
+                Docker Compose · Express · MongoDB · Node.js
+            </footer>
+        </main>
+    </body>
+</html>
