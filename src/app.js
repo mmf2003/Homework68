@@ -78,6 +78,16 @@ app.use("/auth", authRoutes);
 // MongoDB routes.
 app.use("/database", databaseRoutes);
 
+app.get("/docker-test", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "Docker Hot Reload works successfully!",
+        version: "2.0.0",
+        environment: process.env.NODE_ENV,
+        docker: process.env.DOCKER_ENV === "true",
+    });
+});
+
 // Error handling.
 app.use(notFoundHandler);
 app.use(errorHandler);

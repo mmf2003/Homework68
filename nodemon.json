@@ -1,0 +1,7 @@
+{
+    "watch": ["src", "views", "server.js"],
+    "ext": "js,json,ejs,pug",
+    "ignore": ["node_modules", "coverage", "tests", ".git"],
+    "legacyWatch": true,
+    "delay": 500
+}
