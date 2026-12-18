@@ -7,6 +7,8 @@ services:
         image: homework68-app:1.0
         container_name: homework68-app
 
+        init: true
+
         ports:
             - "127.0.0.1:3000:3000"
 
@@ -29,7 +31,24 @@ services:
 
         command: npm run dev
 
+        healthcheck:
+            test:
+                - CMD
+                - node
+                - -e
+                - "fetch('http://127.0.0.1:3000/ready', {signal: AbortSignal.timeout(3000)}).then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+            interval: 15s
+            timeout: 5s
+            retries: 3
+            start_period: 30s
+
         restart: unless-stopped
+
+        logging:
+            driver: json-file
+            options:
+                max-size: "10m"
+                max-file: "3"
 
         networks:
             - homework68-network
@@ -54,6 +73,12 @@ services:
             start_period: 20s
 
         restart: unless-stopped
+
+        logging:
+            driver: json-file
+            options:
+                max-size: "10m"
+                max-file: "3"
 
         networks:
             - homework68-network

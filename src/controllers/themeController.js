@@ -5,11 +5,16 @@ export function setTheme(req, res) {
         return res.status(400).send("Invalid theme");
     }
 
+    const secureCookies =
+        process.env.COOKIE_SECURE === undefined
+            ? process.env.NODE_ENV === "production"
+            : process.env.COOKIE_SECURE === "true";
+
     res.cookie("theme", theme, {
         maxAge: 30 * 24 * 60 * 60 * 1000,
         httpOnly: true,
         sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
+        secure: secureCookies,
         path: "/",
     });
 
@@ -26,6 +31,7 @@ export function setTheme(req, res) {
     ) {
         try {
             const baseUrl = "http://localhost";
+
             const url = new URL(redirectTo, baseUrl);
 
             if (url.origin === baseUrl && allowedPages.test(url.pathname)) {

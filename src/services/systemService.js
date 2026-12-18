@@ -43,7 +43,7 @@ export async function getDatabaseStatus() {
     try {
         const start = performance.now();
 
-        await connection.db.admin().ping();
+        await connection.db.admin().command({ ping: 1 }, { timeoutMS: 2000 });
 
         result.ping = true;
         result.latencyMs = Number((performance.now() - start).toFixed(2));
