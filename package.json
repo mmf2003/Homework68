@@ -11,7 +11,12 @@
         "test:coverage": "node --test --experimental-test-coverage",
         "seed:articles": "node src/seeds/seedArticles.js",
         "seed:benchmark": "node src/seeds/seedBenchmarkArticles.js",
-        "start:benchmark": "node --expose-gc server.js"
+        "start:benchmark": "node --expose-gc server.js",
+        "docker:dev": "docker compose up -d --build",
+        "docker:dev:down": "docker compose down",
+        "docker:prod": "docker compose --env-file .env.production -f compose.prod.yaml up -d --build",
+        "docker:prod:down": "docker compose --env-file .env.production -f compose.prod.yaml down",
+        "docker:prod:logs": "docker compose --env-file .env.production -f compose.prod.yaml logs -f"
     },
     "license": "ISC",
     "dependencies": {
