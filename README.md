@@ -1,681 +1,772 @@
-# Homework 67 — MongoDB Cursors, Aggregation & Performance Optimization
+# Homework68 — Dockerized Express & MongoDB Application
 
-## Project Overview
+![Node.js](https://img.shields.io/badge/Node.js-LTS-339933?logo=node.js)
+![Express](https://img.shields.io/badge/Express.js-5.x-000000?logo=express)
+![MongoDB](https://img.shields.io/badge/MongoDB-8.0-47A248?logo=mongodb)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-F7DF1E?logo=javascript)
+![Tests](https://img.shields.io/badge/Tests-Passed-brightgreen)
 
-This project extends Homework 66 by introducing advanced MongoDB data processing techniques, cursor-based document iteration, aggregation pipelines, streaming exports, and performance benchmarking.
+## Overview
 
-The main objective is to demonstrate efficient processing of large datasets without loading all documents into application memory.
+Homework68 is a containerized full-stack Node.js application developed as part of the Hillel IT School course.
+
+The project extends Homework67 by introducing Docker containerization, Docker Compose orchestration, isolated development and production environments, persistent MongoDB storage, automated hot reload, health monitoring, and a system administration dashboard.
+
+The application preserves the functionality implemented in previous assignments, including authentication, role-based authorization, MongoDB CRUD operations, aggregation pipelines, cursor-based data processing, analytics, and performance benchmarking.
 
 ## Features
 
-- Express.js MVC architecture
-- MongoDB Atlas integration
-- Mongoose and native MongoDB Driver
-- Passport.js authentication
-- Role-based authorization
-- MongoDB CRUD operations
-- Search, filtering, sorting and pagination
-- Field projection
-- Cursor-based document processing
-- NDJSON streaming
-- CSV and JSON streaming exports
-- MongoDB Aggregation Pipeline
-- Interactive Analytics Dashboard
-- Performance Benchmark Dashboard
-- Benchmark history and result exports
-- Light and dark themes
-- Automated testing and code coverage
+### Docker Integration
+
+- Official Node.js LTS Docker image.
+- Official MongoDB 8.0 Docker image.
+- Multi-container architecture with Docker Compose.
+- Dedicated Docker networks.
+- Persistent MongoDB volumes.
+- Automatic container restart policies.
+- Application and database healthchecks.
+- Docker log rotation.
+- Environment-based configuration.
+- Separate development and production environments.
+- Non-root application execution in production.
+
+### Development Environment
+
+- Nodemon automatic application restart.
+- File synchronization using Docker bind mounts.
+- Legacy file watching for Windows compatibility.
+- Dedicated volume for Node.js dependencies.
+- Automatic code updates without rebuilding or restarting the container.
+
+### Authentication and Authorization
+
+- User registration and login.
+- Passport.js Local Strategy.
+- Password hashing with bcrypt.
+- Session-based authentication.
+- Role-based access control.
+- Administrator initialization.
+- Protected routes.
+- Configurable session cookies.
+- Separate development and production session cookie names.
+
+### MongoDB
+
+- Mongoose ODM.
+- Article CRUD operations.
+- Bulk insert, update, and delete operations.
+- Search, filtering, sorting, and pagination.
+- Field projection.
+- Database indexes.
+- Aggregation pipelines.
+- Cursor-based processing.
+- Streaming JSON, CSV, and NDJSON exports.
+- Database seeding.
+- Persistent data storage.
+
+### Analytics and Benchmarking
+
+- Article statistics.
+- Category and author analytics.
+- Content length analysis.
+- Performance benchmarking.
+- Array-based versus cursor-based processing.
+- Aggregation performance comparison.
+- Execution time and memory consumption measurements.
+- Dedicated benchmark collection with 10,000 documents.
+
+### System Dashboard
+
+- Application health status.
+- MongoDB connection status.
+- Database ping and latency.
+- Node.js version.
+- Application uptime.
+- Operating system information.
+- CPU core count.
+- Hostname and architecture.
+- Docker environment detection.
+- Process memory usage.
+- Memory usage visualization.
+- Automatic dashboard updates.
+- Administrator-only access.
+
+### User Interface
+
+- EJS and Pug template engines.
+- Responsive dashboard layout.
+- Dropdown navigation menus.
+- Mobile navigation.
+- Light and dark themes.
+- Persistent theme preferences.
+- Active navigation highlighting.
+- Safe theme redirection with query parameter preservation.
 
 ## Technology Stack
 
-| Technology          | Purpose                    |
-| ------------------- | -------------------------- |
-| Node.js             | JavaScript runtime         |
-| Express.js          | Web application framework  |
-| MongoDB Atlas       | Cloud database             |
-| Mongoose            | MongoDB object modeling    |
-| MongoDB Driver      | Native database operations |
-| Passport.js         | Authentication             |
-| EJS / Pug           | Server-side templates      |
-| JavaScript          | Client-side functionality  |
-| CSS                 | Responsive interface       |
-| Node.js Test Runner | Automated testing          |
-| Supertest           | HTTP integration testing   |
+| Technology          | Purpose                      |
+| ------------------- | ---------------------------- |
+| Node.js             | JavaScript runtime           |
+| Express.js          | Web application framework    |
+| MongoDB             | NoSQL database               |
+| Mongoose            | Object data modeling         |
+| Docker              | Application containerization |
+| Docker Compose      | Container orchestration      |
+| Nodemon             | Development hot reload       |
+| Passport.js         | Authentication               |
+| Express Session     | Session management           |
+| bcryptjs            | Password hashing             |
+| EJS                 | Server-side rendering        |
+| Pug                 | Server-side rendering        |
+| Supertest           | HTTP integration testing     |
+| Node.js Test Runner | Automated testing            |
+| CSS3                | Responsive user interface    |
 
-## Installation
+## Project Structure
 
-Clone the repository:
-
-```bash
-git clone https://github.com/mmf2003/Homework67.git
-cd Homework67
+```text
+Homework68/
+├── public/
+│   ├── css/
+│   └── js/
+├── src/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── seeds/
+│   ├── services/
+│   ├── utils/
+│   └── app.js
+├── tests/
+├── views/
+│   ├── ejs/
+│   └── pug/
+├── .dockerignore
+├── .env.example
+├── .env.production.example
+├── .gitignore
+├── compose.yaml
+├── compose.prod.yaml
+├── Dockerfile
+├── Dockerfile.prod
+├── nodemon.json
+├── package.json
+├── package-lock.json
+├── server.js
+└── README.md
 ```
 
-Install dependencies:
+## Docker Architecture
 
-```bash
-npm install
+The project uses two independent Docker Compose environments.
+
+```mermaid
+flowchart TD
+    Browser[Web Browser]
+
+    Browser -->|localhost:3000| DevApp
+    Browser -->|localhost:3001| ProdApp
+
+    subgraph Development
+        DevApp[Express + Nodemon]
+        DevDB[(MongoDB 8.0)]
+        DevVolume[(Development Volume)]
+        Source[Local Source Code]
+
+        Source -->|Bind Mount| DevApp
+        DevApp --> DevDB
+        DevDB --> DevVolume
+    end
+
+    subgraph Production
+        ProdApp[Express + Node.js]
+        ProdDB[(Authenticated MongoDB 8.0)]
+        ProdVolume[(Production Volume)]
+
+        ProdApp --> ProdDB
+        ProdDB --> ProdVolume
+    end
 ```
 
-Create a `.env` file using `.env.example` as a reference.
+## Development vs Production
 
-Configure the MongoDB Atlas connection:
+| Feature                     | Development | Production |
+| --------------------------- | ----------- | ---------- |
+| Application port            | 3000        | 3001       |
+| NODE_ENV                    | development | production |
+| Runtime                     | Nodemon     | Node.js    |
+| Hot reload                  | Enabled     | Disabled   |
+| Source code bind mount      | Yes         | No         |
+| Development dependencies    | Included    | Excluded   |
+| MongoDB authentication      | No          | Yes        |
+| Persistent database storage | Yes         | Yes        |
+| Healthchecks                | Enabled     | Enabled    |
+| Log rotation                | Enabled     | Enabled    |
+| Non-root application user   | No          | Yes        |
+| Docker network              | Dedicated   | Dedicated  |
 
-```env
+Both environments can run simultaneously and use independent databases.
+
+## Prerequisites
+
+Before running the project, install:
+
+- Git.
+- Docker Desktop.
+- Docker Compose V2.
+- Node.js LTS and npm for local development and testing.
+
+Verify Docker installation:
+
+```bash
+docker --version
+docker compose version
+docker info
+```
+
+Docker Desktop must be running before starting the application.
+
+## Getting Started
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/mmf2003/Homework68.git
+cd Homework68
+```
+
+### 2. Configure Development Environment
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Linux or macOS:
+
+```bash
+cp .env.example .env
+```
+
+Configure the environment variables in `.env`:
+
+```dotenv
 PORT=3000
-MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@CLUSTER/homework67
-SESSION_SECRET=your_session_secret
+NODE_ENV=development
+DOCKER_ENV=false
+
+SESSION_SECRET=replace_with_a_random_secret_at_least_32_characters
+SESSION_MAX_AGE=604800000
+SESSION_COOKIE_NAME=sessionId
+COOKIE_SECURE=false
+
+ADMIN_NAME=Administrator
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=replace_with_your_admin_password
+
+MONGODB_URI=mongodb://localhost:27017/homework68
 ```
 
-Configure any additional environment variables required by the authentication and administrator setup.
+Docker Compose automatically overrides the MongoDB connection URI and Docker runtime variables.
 
-Seed the articles collection:
+Generate a secure random secret:
 
 ```bash
-npm run seed:articles
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Start the application:
+Replace all placeholder secrets before starting the application.
+
+### 3. Start Development Environment
 
 ```bash
-npm start
+npm run docker:dev
 ```
 
-Application URL:
+Alternatively:
 
-```text
+```bash
+docker compose up -d --build
+```
+
+Check container status:
+
+```bash
+docker compose ps
+```
+
+Open the application:
+
 http://localhost:3000
-```
 
-## Database Structure
+### 4. Seed the Database
 
-Database: `homework67`
-
-| Collection         | Purpose                               |
-| ------------------ | ------------------------------------- |
-| articles           | Main application articles             |
-| benchmark_articles | Dedicated performance testing dataset |
-
-The benchmark collection is separated from application data to prevent performance experiments from modifying production articles.
-
-## Application Pages
-
-| Method | Route                  | Description           |
-| ------ | ---------------------- | --------------------- |
-| GET    | /users                 | Users page            |
-| GET    | /articles              | Articles page         |
-| GET    | /database/articles     | MongoDB articles      |
-| GET    | /database/articles/:id | Article details       |
-| GET    | /database/admin        | CRUD administration   |
-| GET    | /database/analytics    | Analytics Dashboard   |
-| GET    | /database/benchmark    | Performance Dashboard |
-| GET    | /auth/login            | Login                 |
-| GET    | /auth/register         | Registration          |
-| GET    | /auth/profile          | User profile          |
-
-Administrative functionality requires administrator authorization.
-
-## MongoDB CRUD API
-
-The CRUD functionality implemented in Homework 66 remains available.
-
-| Method | Endpoint                    | Operation         |
-| ------ | --------------------------- | ----------------- |
-| GET    | /database/api/articles      | Find documents    |
-| GET    | /database/api/articles/:id  | Find one document |
-| POST   | /database/api/articles      | Insert one        |
-| POST   | /database/api/articles/bulk | Insert many       |
-| PATCH  | /database/api/articles/:id  | Update one        |
-| PATCH  | /database/api/articles/bulk | Update many       |
-| PUT    | /database/api/articles/:id  | Replace one       |
-| DELETE | /database/api/articles/:id  | Delete one        |
-| DELETE | /database/api/articles/bulk | Delete many       |
-
-Example:
-
-```http
-GET /database/api/articles?category=Backend&fields=id,title,author
-```
-
-Write operations require administrator authorization and JSON requests.
-
-## Cursor-Based Document Processing
-
-Traditional array-based processing loads all matching documents into application memory.
-
-```js
-const documents = await collection.find({}).toArray();
-
-for (const document of documents) {
-    processDocument(document);
-}
-```
-
-Cursor-based processing retrieves documents incrementally.
-
-```js
-const cursor = collection.find({}).batchSize(1000);
-
-try {
-    for await (const document of cursor) {
-        processDocument(document);
-    }
-} finally {
-    await cursor.close();
-}
-```
-
-### Advantages
-
-- Reduced application heap memory consumption.
-- Incremental document processing.
-- Configurable batch size.
-- Improved scalability for large datasets.
-- Explicit cursor cleanup.
-- Support for streaming HTTP responses.
-
-Cursor processing does not guarantee faster execution than array-based processing. Its primary advantage is reduced memory consumption.
-
-## Cursor API
-
-### NDJSON Streaming
-
-```http
-GET /database/api/cursor/articles
-```
-
-Example request:
+Populate the articles collection:
 
 ```bash
-curl "http://localhost:3000/database/api/cursor/articles"
+docker compose exec app npm run seed:articles
 ```
 
-Illustrative response:
-
-```json
-{"id":1,"title":"Getting Started with Node.js"}
-{"id":2,"title":"Understanding Express.js"}
-{"id":3,"title":"Template Engines in Express"}
-```
-
-NDJSON provides independent JSON documents separated by newline characters.
-
-Documents can be processed individually without waiting for the entire response.
-
-### CSV Export
-
-```http
-GET /database/api/cursor/export/csv
-```
-
-Download example:
+Generate benchmark data:
 
 ```bash
-curl -o articles.csv "http://localhost:3000/database/api/cursor/export/csv"
+docker compose exec app npm run seed:benchmark
 ```
 
-The server streams article records into a CSV response.
+The benchmark collection contains 10,000 documents after successful seeding.
 
-### JSON Export
+## Hot Reload
 
-```http
-GET /database/api/cursor/export/json
-```
+The development environment uses Nodemon and Docker bind mounts.
 
-Download example:
+Source code changes are synchronized automatically with the running container.
+
+To verify hot reload:
+
+1. Open http://localhost:3000/docker-test.
+2. Modify the response message in `src/app.js`.
+3. Save the file.
+4. Refresh the browser.
+5. Verify that the updated response is displayed.
+
+Monitor application logs:
 
 ```bash
-curl -o articles.json "http://localhost:3000/database/api/cursor/export/json"
+docker compose logs -f app
 ```
 
-The server generates a JSON export incrementally instead of building the complete dataset in memory.
+Nodemon automatically restarts the Node.js process when watched files change. The Docker container itself does not need to be restarted.
 
-The export interface supports a maximum of 100,000 documents per export.
+## Production Environment
 
-## MongoDB Aggregation Pipeline
+### 1. Configure Production Variables
 
-Aggregation operations execute statistical calculations directly inside MongoDB.
+Windows PowerShell:
 
-The application uses aggregation to calculate:
-
-- Total number of articles.
-- Number of unique authors.
-- Number of unique categories.
-- Total content length.
-- Average content length.
-- Minimum and maximum content length.
-- Article distribution by category.
-- Article distribution by author.
-- Average articles per author.
-
-### Aggregation Operators
-
-| Operator    | Purpose                         |
-| ----------- | ------------------------------- |
-| `$match`    | Filter documents                |
-| `$group`    | Group documents                 |
-| `$sum`      | Calculate totals                |
-| `$avg`      | Calculate averages              |
-| `$min`      | Find minimum values             |
-| `$max`      | Find maximum values             |
-| `$sort`     | Sort aggregation results        |
-| `$project`  | Transform result fields         |
-| `$addToSet` | Collect unique values           |
-| `$strLenCP` | Calculate Unicode string length |
-
-### Example Aggregation
-
-```js
-const pipeline = [
-    {
-        $project: {
-            contentLength: {
-                $strLenCP: {
-                    $ifNull: ["$content", ""],
-                },
-            },
-        },
-    },
-    {
-        $group: {
-            _id: null,
-            totalArticles: { $sum: 1 },
-            totalContentLength: {
-                $sum: "$contentLength",
-            },
-            averageContentLength: {
-                $avg: "$contentLength",
-            },
-        },
-    },
-];
-
-const result = await Article.aggregate(pipeline);
+```powershell
+Copy-Item .env.production.example .env.production
 ```
 
-This approach transfers calculated statistics instead of transferring every document to the application.
-
-## Analytics API
-
-| Method | Endpoint                           | Description         |
-| ------ | ---------------------------------- | ------------------- |
-| GET    | /database/api/analytics/summary    | General statistics  |
-| GET    | /database/api/analytics/categories | Category statistics |
-| GET    | /database/api/analytics/authors    | Author statistics   |
-| GET    | /database/api/analytics/content    | Content statistics  |
-
-### Summary Statistics
+Linux or macOS:
 
 ```bash
-curl "http://localhost:3000/database/api/analytics/summary"
+cp .env.production.example .env.production
 ```
 
-Example statistics from the initial seeded dataset:
+Example configuration:
 
-```json
-{
-    "totalArticles": 3,
-    "uniqueAuthors": 3,
-    "categories": 3,
-    "totalContentLength": 308,
-    "averageContentLength": 102.67,
-    "articlesPerAuthor": 1
-}
+```dotenv
+NODE_ENV=production
+PORT=3000
+DOCKER_ENV=true
+
+SESSION_SECRET=replace_with_secure_random_secret
+SESSION_MAX_AGE=604800000
+SESSION_COOKIE_NAME=homework68ProdSession
+COOKIE_SECURE=false
+
+ADMIN_NAME=Administrator
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=replace_with_secure_password
+
+MONGO_USER=homework68
+MONGO_PASSWORD=replace_with_random_hex_password
 ```
 
-This example illustrates the calculated statistics rather than the complete HTTP response structure.
+Generate independent random values for the session secret, administrator password, and MongoDB password.
 
-### Category Statistics
+### 2. Validate Configuration
 
 ```bash
-curl "http://localhost:3000/database/api/analytics/categories"
+docker compose --env-file .env.production -f compose.prod.yaml config --quiet
 ```
 
-Returns grouped article statistics for each category.
-
-### Author Statistics
+### 3. Start Production Environment
 
 ```bash
-curl "http://localhost:3000/database/api/analytics/authors"
+npm run docker:prod
 ```
 
-Returns article counts and content statistics grouped by author.
-
-### Content Statistics
+Alternatively:
 
 ```bash
-curl "http://localhost:3000/database/api/analytics/content"
+docker compose --env-file .env.production -f compose.prod.yaml up -d --build
 ```
 
-Returns minimum, maximum, average and total content length statistics.
+Open the production application:
 
-## Analytics Dashboard
+http://localhost:3001
 
-URL:
+### 4. Seed Production Database
+
+```bash
+docker compose --env-file .env.production -f compose.prod.yaml exec app npm run seed:articles
+```
+
+```bash
+docker compose --env-file .env.production -f compose.prod.yaml exec app npm run seed:benchmark
+```
+
+### 5. Verify Non-Root Execution
+
+```bash
+docker exec homework68-prod-app whoami
+```
+
+Expected output:
 
 ```text
-http://localhost:3000/database/analytics
+node
 ```
 
-The dashboard provides:
+## Application Routes
 
-- Key performance indicators.
-- Category distribution charts.
-- Author distribution charts.
-- Content statistics.
-- Category details.
-- Author details.
-- Filtering.
-- CSV and JSON exports.
-- Light and dark theme support.
+### Main Pages
 
-All analytical calculations are performed using MongoDB aggregation operations.
+| Method | Route            | Description             |
+| ------ | ---------------- | ----------------------- |
+| GET    | `/`              | Application entry point |
+| GET    | `/users`         | Users page              |
+| GET    | `/articles`      | Articles page           |
+| GET    | `/auth/login`    | Login page              |
+| GET    | `/auth/register` | Registration page       |
+| GET    | `/auth/profile`  | User profile            |
+| GET    | `/protected`     | Protected resource      |
+| POST   | `/auth/logout`   | Logout                  |
+| POST   | `/theme`         | Change color theme      |
 
-## Performance Benchmark
+### MongoDB Pages
 
-The performance benchmark compares three data processing approaches.
+| Method | Route                    | Description             |
+| ------ | ------------------------ | ----------------------- |
+| GET    | `/database/articles`     | MongoDB articles        |
+| GET    | `/database/articles/:id` | Article details         |
+| GET    | `/database/analytics`    | Analytics dashboard     |
+| GET    | `/database/admin`        | Database administration |
+| GET    | `/database/benchmark`    | Performance dashboard   |
 
-### Array Processing
+### MongoDB REST API
 
-Loads matching documents into application memory using `toArray()`.
+| Method | Route                         | Description              |
+| ------ | ----------------------------- | ------------------------ |
+| GET    | `/database/api/articles`      | List articles            |
+| GET    | `/database/api/articles/:id`  | Get article              |
+| POST   | `/database/api/articles`      | Create article           |
+| POST   | `/database/api/articles/bulk` | Create multiple articles |
+| PATCH  | `/database/api/articles/:id`  | Update article           |
+| PATCH  | `/database/api/articles/bulk` | Update multiple articles |
+| PUT    | `/database/api/articles/:id`  | Replace article          |
+| DELETE | `/database/api/articles/:id`  | Delete article           |
+| DELETE | `/database/api/articles/bulk` | Delete multiple articles |
 
-### Cursor Processing
+Write operations require administrator privileges.
 
-Processes documents incrementally using an asynchronous iterator and configurable batch size.
+### Analytics and Streaming API
 
-### Aggregation Processing
+| Method | Route                                | Description           |
+| ------ | ------------------------------------ | --------------------- |
+| GET    | `/database/api/analytics/summary`    | General statistics    |
+| GET    | `/database/api/analytics/categories` | Category statistics   |
+| GET    | `/database/api/analytics/authors`    | Author statistics     |
+| GET    | `/database/api/analytics/content`    | Content analysis      |
+| GET    | `/database/api/cursor/articles`      | NDJSON stream         |
+| GET    | `/database/api/cursor/export/csv`    | CSV export            |
+| GET    | `/database/api/cursor/export/json`   | JSON export           |
+| GET    | `/database/api/benchmark`            | Performance benchmark |
 
-Calculates statistics directly inside MongoDB using an aggregation pipeline.
+### System Monitoring API
 
-### Benchmark Metrics
+| Method | Route                | Access        |
+| ------ | -------------------- | ------------- |
+| GET    | `/health`            | Public        |
+| GET    | `/ready`             | Public        |
+| GET    | `/docker-test`       | Public        |
+| GET    | `/system`            | Administrator |
+| GET    | `/api/system/status` | Administrator |
 
-- Execution time.
-- Documents processed.
-- Documents per second.
-- Heap memory before and after execution.
-- Heap memory difference.
-- Sampled peak heap memory.
-- Sampled peak heap memory increase.
-- Resident Set Size (RSS).
-- Total content length.
-- Average content length.
-- Result consistency.
+## Healthchecks
 
-## Running the Benchmark
+The application provides two independent health monitoring endpoints.
 
-Generate benchmark documents:
-
-```bash
-npm run seed:benchmark
-```
-
-Start the server with garbage collection support:
-
-```bash
-npm run start:benchmark
-```
-
-Log in as an administrator and open:
+### Liveness
 
 ```text
-http://localhost:3000/database/benchmark
+GET /health
 ```
 
-Alternatively, use the Benchmark API from an authenticated administrator session.
+Verifies that the Express application is running.
 
-```http
-GET /database/api/benchmark?limit=10000&batchSize=1000
+Expected HTTP status:
+
+```text
+200 OK
 ```
 
-### Benchmark Parameters
+### Readiness
 
-| Parameter | Default | Minimum | Maximum |
-| --------- | ------: | ------: | ------: |
-| limit     |    1000 |       1 |  100000 |
-| batchSize |    1000 |       1 |    1000 |
-
-The benchmark executes the three methods sequentially and compares their calculated results.
-
-### Expected Response
-
-The following is an abbreviated response example:
-
-```json
-{
-    "success": true,
-    "source": "MongoDB Atlas",
-    "type": "performance-benchmark",
-    "data": {
-        "collection": "benchmark_articles",
-        "requestedDocuments": 10000,
-        "availableDocuments": 10000,
-        "batchSize": 1000,
-        "garbageCollectionEnabled": true,
-        "resultsMatch": true,
-        "results": [
-            {
-                "method": "array",
-                "documentsProcessed": 10000,
-                "totalContentLength": 12246000,
-                "averageContentLength": 1224.6
-            },
-            {
-                "method": "cursor",
-                "documentsProcessed": 10000,
-                "totalContentLength": 12246000,
-                "averageContentLength": 1224.6
-            },
-            {
-                "method": "aggregation",
-                "documentsProcessed": 10000,
-                "totalContentLength": 12246000,
-                "averageContentLength": 1224.6
-            }
-        ]
-    }
-}
+```text
+GET /ready
 ```
 
-## Experimental Benchmark Results
+Verifies that the application is ready to process database-dependent requests.
 
-Four experimental benchmark runs were performed using 10,000 documents stored in MongoDB Atlas.
+Possible responses:
 
-### Execution Time
+| Status                  | Description                            |
+| ----------------------- | -------------------------------------- |
+| 200 OK                  | Application and database are available |
+| 503 Service Unavailable | Database is unavailable                |
 
-| Run | Batch Size |    Array |   Cursor | Aggregation |
-| --- | ---------: | -------: | -------: | ----------: |
-| 1   |        100 | 33.296 s | 87.000 s |     0.555 s |
-| 2   |        100 | 38.269 s | 88.035 s |     0.396 s |
-| 3   |        500 | 44.426 s | 67.971 s |     0.458 s |
-| 4   |       1000 | 29.586 s | 38.606 s |     0.542 s |
+Check both environments:
 
-### Sampled Peak Heap Memory Increase
+```bash
+curl http://localhost:3000/health
+curl http://localhost:3000/ready
 
-| Run | Batch Size |     Array |    Cursor | Aggregation |
-| --- | ---------: | --------: | --------: | ----------: |
-| 1   |        100 | 34.898 MB | 12.598 MB |    0.188 MB |
-| 2   |        100 | 26.466 MB | 15.902 MB |    0.148 MB |
-| 3   |        500 | 34.406 MB | 13.638 MB |    0.149 MB |
-| 4   |       1000 | 37.152 MB | 13.967 MB |    0.253 MB |
+curl http://localhost:3001/health
+curl http://localhost:3001/ready
+```
 
-### Final Experimental Run
+On Windows, use `curl.exe` if PowerShell aliases the `curl` command.
 
-| Metric                 |     Array |    Cursor | Aggregation |
-| ---------------------- | --------: | --------: | ----------: |
-| Execution time         |  29.586 s |  38.606 s |     0.542 s |
-| Documents per second   |   337.994 |   259.029 |   18447.421 |
-| Peak heap increase     | 37.152 MB | 13.967 MB |    0.253 MB |
-| Documents processed    |     10000 |     10000 |       10000 |
-| Total content length   |  12246000 |  12246000 |    12246000 |
-| Average content length |    1224.6 |    1224.6 |      1224.6 |
+## System Dashboard
 
-All three methods returned matching statistical results.
+The administrator dashboard is available at:
 
-### Performance Analysis
+- Development: http://localhost:3000/system
+- Production: http://localhost:3001/system
 
-The experimental results demonstrate:
+The dashboard provides application runtime information, MongoDB connectivity, database latency, uptime, memory consumption, and environment information.
 
-- Cursor processing reduced sampled peak heap memory growth by approximately **62.4%** compared with array processing in the final run.
-- Aggregation reduced sampled peak heap memory growth by approximately **99.3%**.
-- Aggregation completed approximately **54.6 times faster** than array processing in the final run.
-- Increasing cursor batch size from 100 to 1000 was associated with approximately **55.9% lower execution time**, compared with the average of the two batch-size-100 runs.
+System information is restricted to authenticated administrators.
 
-These results demonstrate the benefits of selecting an appropriate data processing method.
+The dashboard does not require access to the Docker daemon or Docker socket.
 
-Array processing is suitable for small datasets. Cursor processing is preferable when documents must be processed individually with controlled memory consumption. Aggregation is preferable when the application requires calculated statistics rather than complete documents.
+## Persistent Storage
 
-### Benchmark Limitations
+Docker named volumes preserve MongoDB data when containers are stopped, removed, or recreated.
 
-The recorded measurements are historical experimental results obtained before the final benchmark service refactoring.
+Development volumes:
 
-Execution time depends on network latency, MongoDB Atlas resources, database caching, dataset size and garbage collection.
+```text
+mongodb_data
+node_modules
+```
 
-Memory measurements represent sampled application-process memory, not MongoDB server memory or exact allocation peaks.
+Production volume:
 
-Methods execute sequentially within the same process, so previous operations may influence subsequent measurements.
+```text
+mongodb_production_data
+```
 
-The results should not be interpreted as universal performance guarantees.
+List available volumes:
 
-## Performance Dashboard
+```bash
+docker volume ls
+```
 
-The Performance Dashboard provides a graphical interface for benchmark execution and analysis.
+Stop development containers:
 
-Features include:
+```bash
+npm run docker:dev:down
+```
 
-- Configurable document count.
-- Configurable cursor batch size.
-- Execution time comparison.
-- Memory consumption comparison.
-- Processing throughput comparison.
-- Memory savings calculations.
-- Result consistency validation.
-- Detailed benchmark results.
-- Benchmark history.
-- CSV and JSON result exports.
-- Light and dark themes.
+Stop production containers:
+
+```bash
+npm run docker:prod:down
+```
+
+Database contents are preserved during normal shutdown.
+
+**Warning:** Running `docker compose down -v` removes associated named volumes and may permanently delete database contents.
 
 ## Automated Testing
 
-Run all automated tests:
+The project uses the built-in Node.js Test Runner and Supertest.
+
+The test suite includes:
+
+- Authentication and authorization tests.
+- Session and cookie tests.
+- Controller and middleware tests.
+- MongoDB service tests.
+- CRUD validation tests.
+- Aggregation and cursor tests.
+- Benchmark tests.
+- System monitoring tests.
+- Health and readiness endpoint tests.
+- System Dashboard rendering tests.
+- Navigation tests.
+- Theme switching regression tests.
+- Docker environment and configuration tests.
+
+MongoDB-dependent system unit tests use mocked connection states to avoid modifying application data.
+
+### Install Local Dependencies
+
+```bash
+npm ci
+```
+
+Ensure that the local `.env` file contains valid application settings.
+
+### Run All Tests
 
 ```bash
 npm test
 ```
 
-Run benchmark tests separately:
+### Run System and Docker Tests
 
 ```bash
-node --test tests/articleBenchmark.test.js
+node --test tests/systemService.test.js tests/systemRoutes.test.js tests/systemView.test.js tests/systemTheme.test.js tests/dockerEnvironment.test.js
 ```
 
-Run theme tests separately:
-
-```bash
-node --test tests/databaseTheme.test.js
-```
-
-Generate code coverage:
+### Run Code Coverage
 
 ```bash
 npm run test:coverage
 ```
 
-### Verified Test Results
+### Run Tests Inside Docker
 
-| Metric         |                   Result |
-| -------------- | -----------------------: |
-| Total tests    |                      900 |
-| Passed         |                      900 |
-| Failed         |                        0 |
-| Test suites    |                      102 |
-| Skipped        |                        0 |
-| Cancelled      |                        0 |
-| Pass rate      |                     100% |
-| Execution time | Approximately 18 seconds |
+```bash
+docker compose exec app npm test
+```
 
-### Test Coverage Areas
+### Run Code Coverage Inside Docker
 
-- Authentication and authorization.
-- Session management.
-- MongoDB CRUD operations.
-- Request validation.
-- Field projection.
-- Search and pagination.
-- Cursor processing.
-- Aggregation pipelines.
-- Export functionality.
-- Benchmark calculations.
-- Cursor cleanup.
-- Unicode content processing.
-- Theme switching.
-- Redirect security.
+```bash
+docker compose exec app npm run test:coverage
+```
 
-### Selected Code Coverage Results
+The complete test suite was successfully verified during development.
 
-| File                       |  Lines | Branches | Functions |
-| -------------------------- | -----: | -------: | --------: |
-| app.js                     |   100% |     100% |      100% |
-| database.js                |   100% |     100% |      100% |
-| articleAnalyticsService.js |   100% |     100% |      100% |
-| articleCursorService.js    |   100% |     100% |      100% |
-| articleCrudService.js      |   100% |     100% |      100% |
-| articleBenchmarkService.js | 85.18% |   94.34% |       95% |
-| databaseAuth.js            |   100% |     100% |      100% |
-| themeMiddleware.js         |   100% |     100% |      100% |
+## Available npm Scripts
 
-These values represent selected files from the coverage report, not overall project coverage.
+| Command                    | Description                      |
+| -------------------------- | -------------------------------- |
+| `npm start`                | Start the application            |
+| `npm run dev`              | Start Nodemon development server |
+| `npm test`                 | Run automated tests              |
+| `npm run test:coverage`    | Generate code coverage report    |
+| `npm run seed:articles`    | Seed articles                    |
+| `npm run seed:benchmark`   | Generate benchmark documents     |
+| `npm run docker:dev`       | Start development containers     |
+| `npm run docker:dev:down`  | Stop development containers      |
+| `npm run docker:prod`      | Start production containers      |
+| `npm run docker:prod:down` | Stop production containers       |
+| `npm run docker:prod:logs` | Monitor production logs          |
+
+## Useful Docker Commands
+
+```bash
+# List running containers
+docker ps
+
+# List Docker images
+docker images
+
+# List Docker volumes
+docker volume ls
+
+# List Docker networks
+docker network ls
+
+# Monitor resource consumption
+docker stats
+
+# View development logs
+docker compose logs -f app
+
+# View MongoDB logs
+docker compose logs -f mongodb
+
+# Open a shell inside the application container
+docker compose exec app sh
+
+# Rebuild development containers
+docker compose up -d --build
+
+# Inspect application container
+docker inspect homework68-app
+```
 
 ## Security
+
+The project implements the following security measures:
 
 - Password hashing.
 - Session-based authentication.
 - Role-based authorization.
-- Administrator-only database modifications.
-- Administrator-only performance benchmarking.
-- Request parameter validation.
-- Safe theme redirects.
-- Environment-based database configuration.
-- Protection against simultaneous benchmark execution within one application process.
-- Separation of benchmark and application datasets.
+- Administrator-only management endpoints.
+- HttpOnly session cookies.
+- SameSite cookie protection.
+- Configurable Secure Cookies.
+- Safe internal URL redirection.
+- Environment-based secret management.
+- Exclusion of secret files from Git and Docker images.
+- MongoDB authentication in production.
+- Non-root production application execution.
+- Localhost-only application port binding.
+- No publicly exposed MongoDB port.
 
-Sensitive credentials must never be committed to the repository.
+### Production Deployment Limitations
 
-## NPM Commands
+The production configuration is intended for local educational demonstration.
 
-| Command                 | Description                    |
-| ----------------------- | ------------------------------ |
-| npm install             | Install dependencies           |
-| npm start               | Start application              |
-| npm run dev             | Development mode               |
-| npm run seed:articles   | Seed articles                  |
-| npm run seed:benchmark  | Generate benchmark dataset     |
-| npm run start:benchmark | Start benchmark-enabled server |
-| npm test                | Run automated tests            |
-| npm run test:coverage   | Generate coverage report       |
+Before deploying the application to a public server, additional security measures are required:
 
-## Homework Objectives
+- HTTPS and reverse proxy configuration.
+- Secure Cookies enabled.
+- Persistent session storage instead of MemoryStore.
+- A dedicated MongoDB application user with restricted privileges.
+- External secret management.
+- Database backups.
+- Production monitoring and alerting.
 
-- [x] Integrate MongoDB Atlas.
-- [x] Implement cursor-based document iteration.
-- [x] Process documents without accumulating the complete result set.
-- [x] Implement aggregation queries.
-- [x] Calculate complex statistical metrics.
-- [x] Demonstrate large dataset processing.
-- [x] Implement streaming exports.
-- [x] Compare array, cursor and aggregation performance.
-- [x] Create Analytics Dashboard.
-- [x] Create Performance Dashboard.
-- [x] Implement automated tests.
-- [x] Document API endpoints and testing instructions.
+## Assignment Requirements
 
-## Conclusion
+| Requirement                                 | Status    |
+| ------------------------------------------- | --------- |
+| Create an Express application               | Completed |
+| Create a Dockerfile                         | Completed |
+| Use the official Node.js LTS image          | Completed |
+| Configure the application working directory | Completed |
+| Install application dependencies            | Completed |
+| Expose port 3000                            | Completed |
+| Configure the container startup command     | Completed |
+| Create Docker Compose configuration         | Completed |
+| Add MongoDB service                         | Completed |
+| Configure MongoDB environment variables     | Completed |
+| Configure service dependencies              | Completed |
+| Configure source code volumes               | Completed |
+| Implement automatic code updates            | Completed |
+| Verify application container execution      | Completed |
+| Provide deployment and testing instructions | Completed |
 
-This project demonstrates practical approaches to efficient MongoDB data processing.
+## Additional Improvements
 
-Cursor-based processing reduces application memory requirements when working with large datasets, while aggregation pipelines allow complex statistical calculations to be performed directly inside the database.
+Beyond the original assignment requirements, the project includes:
 
-The application combines these approaches with streaming exports, interactive dashboards, authentication, authorization and automated testing.
+- Separate development and production environments.
+- Persistent database volumes.
+- MongoDB authentication.
+- Docker healthchecks.
+- Log rotation.
+- Non-root production containers.
+- System monitoring dashboard.
+- Responsive dropdown navigation.
+- Automated regression tests.
+- Code coverage reporting.
 
 ## Author
 
-GitHub: https://github.com/mmf2003/Homework67.git
+**Alexandr**
+
+GitHub: https://github.com/mmf2003/Homework68.git
