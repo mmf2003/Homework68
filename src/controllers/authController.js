@@ -208,9 +208,16 @@ export function logout(req, res, next) {
                 return next(sessionError);
             }
 
-            res.clearCookie("sessionId", {
+            const cookieName = process.env.SESSION_COOKIE_NAME || "sessionId";
+
+            const secureCookies =
+                process.env.COOKIE_SECURE === undefined
+                    ? process.env.NODE_ENV === "production"
+                    : process.env.COOKIE_SECURE === "true";
+
+            res.clearCookie(cookieName, {
                 httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
+                secure: secureCookies,
                 sameSite: "lax",
                 path: "/",
             });
